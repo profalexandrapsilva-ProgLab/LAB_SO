@@ -1,0 +1,5 @@
+SO Lab · Bancada · VM Linux
+Emulador: v86 (https://github.com/copy/v86, licença BSD-2, LICENSE-v86.txt)
+Terminal: xterm.js 6 (licença MIT, LICENSE-xterm.txt)
+Imagem: kernel Linux 6.6 (GPL-2) e pacotes do Ubuntu 24.04 i386 (licenças em cada pacote), busybox 1.36.1 (GPL-2), nano 7.2 (GPL-3).
+bzImage: kernel; fs.json + flat/: sistema de ficheiros (9p, ficheiros comprimidos com zstd).

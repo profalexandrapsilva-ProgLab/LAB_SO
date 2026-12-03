@@ -163,6 +163,29 @@ td.fb{font-size:14px}
 .small{font-size:14px;color:var(--mut)}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:500}
 .chk input{width:20px;height:20px;margin-top:2px;flex:none}
+/* VM Linux */
+.vmtool{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.vmtool button{min-height:40px;padding:0 12px}
+.vmlist{display:grid;gap:6px;padding:10px 14px}
+.vmitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:52px;padding:8px 12px;font-weight:400}
+.vmitem b{font-weight:600}.vmitem span{font-size:13px;color:var(--mut)}
+.vmitem.on{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+.vtabs{display:flex;flex-wrap:wrap;gap:2px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.vtabs button{background:transparent;color:var(--ink);border:0;border-radius:8px 8px 0 0;min-height:40px;font-weight:500}
+.vtabs button.on{background:var(--zone);box-shadow:inset 0 -3px 0 var(--blue);font-weight:600}
+fieldset.in{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+fieldset.in .small{margin-top:2px}
+.bootord{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bootord li{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+button.sm{min-height:34px;padding:0 10px;font-size:14px}
+.snl{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.snl li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;flex-wrap:wrap}
+.vmctabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
+.vmctabs button{min-height:36px;background:var(--zone);color:var(--ink);border-color:var(--line);font-weight:500}
+.vmctabs button.on{background:#0c0f14;color:#fff;border-color:#0c0f14}
+#vmcons{background:#0c0f14;border-radius:10px;padding:10px;min-height:420px;overflow:auto}
+#vmcons .xterm{padding:2px}
+#vmempty{color:#8a93a6;font:14px/1.5 "JetBrains Mono",monospace;padding:16px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}td select{min-width:7.5em}.term{height:56vh}}
 </style>
 </head>
@@ -177,6 +200,7 @@ td.fb{font-size:14px}
   <a href="#inicio" data-k="inicio">Início</a>
   <a href="#lab01" data-k="lab01">Lab 01 · Equipamento<span class="dot" id="d-lab01"></span></a>
   <a href="#lab02" data-k="lab02">Lab 02 · Máquina virtual<span class="dot" id="d-lab02"></span></a>
+  <a href="#vm" data-k="vm">Lab 02 · VM Linux<span class="dot" id="d-vm"></span></a>
   <a href="#lab03" data-k="lab03">Lab 03 · Instalar Ubuntu<span class="dot" id="d-lab03"></span></a>
   <a href="#linux" data-k="linux">Terminal Ubuntu<span class="dot" id="d-linux"></span></a>
   <a href="#windows" data-k="windows">Terminal Windows<span class="dot" id="d-windows"></span></a>
@@ -202,6 +226,7 @@ td.fb{font-size:14px}
       <ol style="margin:0;padding-left:20px">
         <li><b>Lab 01:</b> ligam o PC do cliente, entram no firmware (UEFI) e descobrem os dados que faltam. Depois avaliam a compatibilidade com o Windows 11 e o Ubuntu, e a página corrige.</li>
         <li><b>Lab 02:</b> num hipervisor simulado, criam a VM para o anfitrião da equipa, veem os recursos a ser consumidos e tentam arrancá-la.</li>
+        <li><b>Lab 02 · VM Linux:</b> num gestor de VMs como o VirtualBox, diagnosticam uma VM avariada e arrancam um Linux verdadeiro dentro do navegador, com instantâneos e duas VMs em rede.</li>
         <li><b>Lab 03:</b> instalam o Ubuntu num instalador simulado: língua, teclado, rede, particionamento, conta e fuso. No fim reiniciam e iniciam sessão.</li>
         <li><b>Terminais:</b> missões com comandos reais do Ubuntu e do Windows, verificadas automaticamente (prática para os próximos labs).</li>
         <li><b>Relatório:</b> reúne respostas, evidências e comandos para entregar.</li>
@@ -262,6 +287,40 @@ td.fb{font-size:14px}
   </div>
   <h3>Perguntas da ficha</h3>
   <div id="l2q"></div>
+</section>
+
+<section data-v="vm">
+  <h2>Lab 02 · VM Linux</h2>
+  <p class="lead">Um hipervisor como o VirtualBox, com um Linux verdadeiro a correr dentro do navegador. A configuração conta: se estiver errada, a VM não arranca, como num PC real.</p>
+  <div class="grid2 work">
+    <div>
+      <div class="card" id="vmbrief"></div>
+      <div class="zone" style="margin-top:14px" id="vmhost"></div>
+      <div class="prog" style="margin-top:14px"><i id="vmp"></i></div>
+      <ol class="mis" id="vmm"></ol>
+      <div class="card" style="margin-top:14px" id="vmsnaps"></div>
+      <details class="zone" style="margin-top:14px"><summary><b>O que é diferente de um Ubuntu normal</b></summary>
+        <ul style="margin:8px 0 0;padding-left:18px">
+          <li>É um Ubuntu 24.04 de 32 bits reduzido, a correr no emulador v86. Os comandos de administração são os do Ubuntu (<code>useradd</code>, <code>sudo</code>, <code>chmod</code>, <code>setfacl</code>, <code>fdisk</code>, <code>mkfs</code>, <code>mount</code>, <code>nano</code>).</li>
+          <li>Não há <code>apt</code> nem Internet: só existe o que vem na imagem.</li>
+          <li>Não há systemd (<code>systemctl</code> não existe).</li>
+          <li>No disco do sistema as ACL não funcionam: usem o disco de dados (<code>/dev/sda</code>) ou a pasta <code>/srv</code>.</li>
+          <li>Utilizador <code>aluno</code>, palavra-passe <code>aluno</code>. Para administrar, usem <code>sudo</code>.</li>
+          <li>Recarregar a página desliga as VMs. Os instantâneos e as missões concluídas ficam guardados.</li>
+        </ul></details>
+    </div>
+    <div>
+      <div class="hv">
+        <div class="bar"><span>Hipervisor · Gestor de máquinas virtuais</span><span class="small" id="vmrun2"></span></div>
+        <div class="vmtool"><button id="vmnew" class="ghost">Nova</button><button id="vmclone" class="ghost">Clonar</button><button id="vmexp" class="ghost">Exportar (OVF)</button><button id="vmdel" class="ghost">Remover</button><span style="flex:1"></span><button id="vmstart">Iniciar</button><button id="vmreset" class="ghost">Reiniciar</button><button id="vmstop" class="ghost">Desligar</button></div>
+        <div class="vmlist" id="vmlist"></div>
+        <div id="vmset"></div>
+      </div>
+      <div id="vmstat" aria-live="polite" style="margin-top:10px"></div><div id="vmrun" aria-live="polite"></div>
+      <div class="vmctabs" id="vmctabs" style="margin-top:10px"></div>
+      <div id="vmcons" aria-label="Consola da máquina virtual"><div id="vmempty">Ecrã da VM: escolham uma VM e carreguem em «Iniciar». Cliquem no ecrã para escrever.</div></div>
+    </div>
+  </div>
 </section>
 
 <section data-v="lab03">
@@ -436,7 +495,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}}
 let saveT;function later(){clearTimeout(saveT);saveT=setTimeout(save,300)}
 function T(){return TEAMS[ALL.cur]}
 function nn(){return String(ALL.cur+1).padStart(2,'0')}
-function useTeam(i){ALL.cur=i;if(!ALL.teams[i])ALL.teams[i]=blank();S=ALL.teams[i];if(!S.lx)S.lx=lxInit();if(!S.wx)S.wx=wxInit();if(!S.l3)S.l3=l3Init();if(!S.l1.fw)S.l1.fw=fwInit();if(S.l2.hostVirt===null)S.l2.hostVirt=T().host.virt;if(!S.nums)S.nums={a:'',b:''}}
+function useTeam(i){ALL.cur=i;if(!ALL.teams[i])ALL.teams[i]=blank();S=ALL.teams[i];if(!S.lx)S.lx=lxInit();if(!S.wx)S.wx=wxInit();if(!S.l3)S.l3=l3Init();if(!S.l1.fw)S.l1.fw=fwInit();if(S.l2.hostVirt===null)S.l2.hostVirt=T().host.virt;if(!S.vm)S.vm=vmStateInit();if(!S.nums)S.nums={a:'',b:''}}
 function now(){return new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- início ---------- */
@@ -936,6 +995,335 @@ function makeTerm(el,kind){
 }
 let LT,WT;
 
+/* ---------- VM Linux: hipervisor simulado + Linux verdadeiro (v86) ---------- */
+/* As VMs correm no navegador com o emulador v86 (x86 em WebAssembly, licença BSD-2).
+   Ficheiros em vm/ (ao lado desta página): libv86.js, v86.wasm, BIOS, bzImage, fs.json, flat/.
+   A configuração vive em S.vm (localStorage); o estado das VMs ligadas só existe em memória,
+   e os instantâneos ficam em IndexedDB neste navegador. */
+const VMBASE='vm/';
+const VMOS=[['solab','Linux · SO Lab Linux (32 bits)'],['ubuntu64','Linux · Ubuntu 24.04 (64 bits)'],['win11','Windows · Windows 11 (64 bits)']];
+const VMISO=[['','(vazia)'],['solab','solab-linux-24.04-i386.iso (180 MB)'],['win11','Win11_24H2_Portuguese_x64.iso (5,4 GB)']];
+const VMNET=[['nenhuma','Não ligada'],['nat','NAT'],['interna','Rede interna'],['ponte','Placa em ponte'],['hostonly','Só anfitrião']];
+const VMDEV={optico:'Ótico',disco:'Disco rígido',rede:'Rede (PXE)'};
+const VMFMT={vdi:'VDI (VirtualBox)',vhd:'VHD (Hyper-V)',vmdk:'VMDK (VMware)'};
+const VMDISK=[64,128,256,512];
+const AVARIAS=['iso','ordem','virt','ram','isowin','pxe','pae','sb'];
+function vmIp(n){return `10.0.${ALL.cur+1}.${n}`}
+function vmHostName(v){return (v.name||'vm').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'vm'}
+function vmBlank(name){return{id:'v'+Math.random().toString(36).slice(2,8),name,os:'solab',ram:256,cpu:1,fw:'bios',sb:false,tpm:false,pae:true,boot:[['optico',true],['disco',true],['rede',false]],iso:'solab',disk:{fmt:'vdi',type:'dinamico',mb:128},net:{mode:'interna',nome:'intnet'},ga:false,shares:[]}}
+function vmAvaria(){return S.vm.av||AVARIAS[ALL.cur%8]}
+function vmStateInit(){
+  const v=vmBlank(`SOLAB-EQ${nn()}`);let k=AVARIAS[ALL.cur%8];if(k==='virt'&&S.l2&&S.l2.hostVirt)k='iso';
+  if(k==='iso'||k==='virt')v.iso='';
+  if(k==='ordem')v.boot=[['disco',true],['rede',true],['optico',false]];
+  if(k==='ram')v.ram=32;
+  if(k==='isowin')v.iso='win11';
+  if(k==='pxe')v.boot=[['rede',true],['optico',false],['disco',false]];
+  if(k==='pae')v.pae=false;
+  if(k==='sb'){v.fw='efi';v.sb=true;v.tpm=true}
+  return{av:k,vms:[v],sel:v.id,tab:'geral',ok:{},ev:{},hist:[],hseen:{},log:[`${now()} VM ${v.name} encontrada no hipervisor (deixada pelo técnico anterior)`],snaps:{},snapTaken:false,boots:0,fails:0}
+}
+function vmCur(){return S.vm.vms.find(v=>v.id===S.vm.sel)||S.vm.vms[0]}
+function vmLog(m){S.vm.log.push(`${now()} ${m}`);if(S.vm.log.length>200)S.vm.log.shift()}
+
+/* ---------- carregar o emulador e o terminal (só quando abrem esta secção) ---------- */
+let vmAssets=null;
+function vmLoadAssets(){
+  if(vmAssets)return vmAssets;
+  const js=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=VMBASE+src;s.onload=ok;s.onerror=()=>ko(new Error('Não foi possível carregar '+src));document.head.append(s)});
+  const css=document.createElement('link');css.rel='stylesheet';css.href=VMBASE+'xterm.css';document.head.append(css);
+  vmAssets=Promise.all([js('libv86.js'),js('xterm.js')]).catch(e=>{vmAssets=null;throw e});
+  return vmAssets;
+}
+
+/* ---------- regras do hipervisor ---------- */
+function vmValidate(v){
+  const h=T().host,m=[];
+  if(!v.name.trim())m.push(['erro','Dêem um nome à VM.']);
+  if(S.vm.vms.some(x=>x!==v&&x.name.trim().toLowerCase()===v.name.trim().toLowerCase()))m.push(['erro','Já existe uma VM com este nome.']);
+  if(v.cpu>h.cores)m.push(['erro',`O anfitrião só tem ${h.cores} núcleos: não podem dar ${v.cpu} processadores à VM.`]);
+  else if(v.cpu>1&&v.os!=='win11')m.push(['aviso','Nesta bancada o emulador usa 1 processador, mesmo que configurem mais: o Linux vai mostrar 1 CPU (nproc).']);
+  if(v.os==='win11'){
+    if(v.ram<4096)m.push(['erro',`O Windows 11 exige pelo menos 4 GB de RAM (tem ${fmtMB(v.ram)}).`]);
+    if(v.cpu<2)m.push(['erro','O Windows 11 exige pelo menos 2 processadores.']);
+    if(v.fw!=='efi')m.push(['erro','O Windows 11 exige firmware EFI.']);
+    if(!v.tpm)m.push(['erro','O Windows 11 exige TPM 2.0.']);
+    if(!v.sb)m.push(['aviso','O Windows 11 exige um firmware capaz de Secure Boot.']);
+    m.push(['aviso','O Windows 11 fica só no simulador: nesta bancada não arranca um Windows verdadeiro.']);
+  }else{
+    if(v.ram<48)m.push(['aviso',`Com ${v.ram} MB o kernel do SO Lab Linux não tem memória para arrancar (mínimo 48 MB, recomendado 128 a 256 MB).`]);
+    else if(v.ram>512)m.push(['aviso','Mais de 512 MB funciona, mas deixa o navegador pesado e os instantâneos muito grandes.']);
+    if(v.os==='ubuntu64'&&v.iso==='solab')m.push(['aviso','O tipo diz «64 bits», mas a ISO do SO Lab é de 32 bits (i386). Arranca na mesma, mas o tipo deve corresponder ao sistema.']);
+    if(v.fw==='efi'&&v.sb)m.push(['aviso','Secure Boot ativo: só arrancam kernels assinados. O kernel do SO Lab não é assinado.']);
+    if(!v.pae)m.push(['aviso','PAE/NX desativado: os kernels Linux de 32 bits atuais precisam de PAE.']);
+  }
+  if(v.iso==='win11'&&v.os!=='win11')m.push(['aviso','A ISO na unidade ótica é do Windows, mas o tipo de SO é Linux.']);
+  if(!v.iso)m.push(['aviso','A unidade ótica está vazia.']);
+  if(!v.boot.some(([d,on])=>on&&d==='optico'))m.push(['aviso','A unidade ótica não está na ordem de arranque.']);
+  const ram=v.ram,hostMB=h.ram*1024;if(ram>hostMB-2048)m.push(['erro',`A VM pede ${fmtMB(ram)} e o anfitrião só tem ${h.ram} GB (2 GB ficam para ele).`]);
+  if(v.disk.type==='fixo')m.push(['ok',`Disco fixo ${VMFMT[v.disk.fmt]}: reserva já ${v.disk.mb} MB no anfitrião.`]);else m.push(['ok',`Disco dinâmico ${VMFMT[v.disk.fmt]}: começa quase vazio e cresce até ${v.disk.mb} MB.`]);
+  if(v.net.mode==='interna')m.push(['ok',`Rede interna «${v.net.nome}»: só fala com VMs na rede interna com o mesmo nome.`]);
+  if(v.net.mode==='nat')m.push(['aviso','NAT: num VirtualBox real a VM teria Internet. Nesta bancada não há Internet, e as VMs em NAT não se veem umas às outras.']);
+  if(v.net.mode==='ponte')m.push(['aviso','Placa em ponte: num caso real a VM ficava na rede da escola. Nesta bancada a placa fica sem ligação.']);
+  if(v.net.mode==='hostonly')m.push(['aviso','Só anfitrião: a VM só falaria com o PC físico. Nesta bancada a placa fica sem ligação.']);
+  if(v.ga)m.push(['aviso','Guest Additions: num VirtualBox real instalam-se dentro do convidado. Nesta bancada ficam só no simulador.']);
+  return m;
+}
+function fmtMB(mb){return mb>=1024?(Math.round(mb/102.4)/10+' GB').replace('.',','):mb+' MB'}
+
+/* ---------- sequência de arranque (simulada até chegar ao Linux verdadeiro) ---------- */
+function vmPreflight(v){
+  const h=T().host,L=[],hostRun=Object.values(RUN).filter(r=>r.on&&r.vm!==v.id).reduce((a,r)=>a+(S.vm.vms.find(x=>x.id===r.vm)?.ram||0),0);
+  const box=t=>`\x1b[1;37;41m ${t} \x1b[0m`;
+  if(!S.l2.hostVirt)return{fail:'virt',txt:`${box('VirtualBox · Erro')}\r\n\r\nNão foi possível abrir uma sessão para a máquina virtual ${v.name}.\r\n\r\nVT-x is disabled in the BIOS for all CPU modes (VERR_VMX_MSR_ALL_VMX_DISABLED).\r\n\r\nA virtualização por hardware está desativada no firmware do anfitrião.\r\nAtivem-na no Lab 02 (quadro «Gestor de Tarefas do anfitrião»).`};
+  if(hostRun+v.ram>h.ram*1024-2048)return{fail:'ram-host',txt:`${box('VirtualBox · Erro')}\r\n\r\nNão há memória livre no anfitrião para ${v.name}: ${fmtMB(hostRun)} já usados por VMs ligadas + ${fmtMB(v.ram)} pedidos + 2 GB do anfitrião > ${h.ram} GB.`};
+  if(v.cpu>h.cores)return{fail:'cpu',txt:`${box('VirtualBox · Erro')}\r\n\r\nA VM tem ${v.cpu} processadores, mas o anfitrião só tem ${h.cores} núcleos.`};
+  if(v.os==='win11'){
+    const bad=v.os!=='win11'||v.ram<4096||v.fw!=='efi'||!v.tpm||!v.sb;
+    if(v.iso!=='win11')return{fail:'win-iso',txt:`FATAL: No bootable medium found! System halted.\r\n\r\nA VM é do tipo Windows 11, mas a unidade ótica não tem a ISO do Windows.`};
+    return{fail:'win',txt:`Press any key to boot from CD or DVD......\r\n\r\nA carregar ficheiros do Windows...\r\n\r\n${bad?`\x1b[1mEste PC não consegue executar o Windows 11.\x1b[0m\r\nEste PC não cumpre os requisitos mínimos de sistema.\r\n\r\n${v.os!=='win11'?'Esta VM está configurada como Linux, mas arrancou a ISO do Windows 11.\r\nConfirmem a ISO na unidade ótica: para o SO Lab Linux é a solab-linux-24.04-i386.iso.\r\n':'Verifiquem: EFI, Secure Boot, TPM 2.0, 4 GB de RAM e 2 processadores.\r\n'}`:'Programa de Configuração do Windows 11 pronto (simulado).\r\nNesta bancada o Windows fica só no simulador: não há instalação verdadeira.\r\n'}`};
+  }
+  for(const [d,on] of v.boot){if(!on)continue;
+    if(d==='optico'){
+      if(!v.iso){L.push(v.fw==='efi'?'BdsDxe: failed to load Boot0001 "UEFI VBOX CD-ROM": Not Found':'Unidade ótica: sem disco.');continue}
+      if(v.iso==='win11')return{fail:'isowin',txt:'Press any key to boot from CD or DVD......\r\n\r\nA carregar ficheiros do Windows...\r\n\r\n\x1b[1mEste PC não consegue executar o Windows 11.\x1b[0m\r\n\r\nArrancou a ISO do Windows 11, mas esta VM é para o SO Lab Linux.\r\nConfirmem que imagem está na unidade ótica.'};
+      if(v.fw==='efi'&&v.sb)return{fail:'sb',txt:`BdsDxe: loading Boot0001 "UEFI VBOX CD-ROM" from PciRoot(0x0)/Pci(0x1,0x1)/Ata(0x0)\r\nBdsDxe: starting Boot0001 "UEFI VBOX CD-ROM"\r\n\r\n\x1b[1;31mVerification failed: (0x1A) Security Violation\x1b[0m\r\n\r\nO Secure Boot recusou o carregador de arranque: o kernel do SO Lab não é assinado.\r\nSó arrancam com Secure Boot os sistemas com kernel assinado (ex. Ubuntu oficial).`};
+      if(!v.pae)return{fail:'pae',txt:`SO Lab Linux 24.04 (i386)\r\nA carregar o kernel...\r\n\r\n\x1b[1mThis kernel requires the following features not present on the CPU:\r\npae\r\nUnable to boot - please use a kernel appropriate for your CPU.\x1b[0m`};
+      if(v.ram<48)return{fail:'ram',txt:`SO Lab Linux 24.04 (i386)\r\nA carregar o kernel...\r\n[    0.000000] Linux version 6.6.0-solab\r\n[    0.000000] Memory: ${v.ram*1024-21000}K/${v.ram*1024}K available\r\n[    0.412000] Out of memory: Killed process 1 (init)\r\n\x1b[1;31m[    0.412512] Kernel panic - not syncing: Out of memory and no killable processes...\x1b[0m\r\n\r\n${v.ram} MB de RAM não chegam para este sistema.`};
+      return{ok:true,pre:L};
+    }
+    if(d==='disco'){L.push(v.fw==='efi'?'BdsDxe: failed to load Boot0002 "UEFI VBOX HARDDISK": Not Found':'Disco rígido: sem sistema operativo (disco de dados vazio).');continue}
+    if(d==='rede'){if(v.net.mode==='nenhuma'){L.push('Rede: placa sem cabo.');continue}L.push('Intel UNDI, PXE-2.1 (build 082)\r\nCLIENT MAC ADDR: 08 00 27 '+[...v.id].reduce((h,c)=>(h*31+c.charCodeAt(0))&0xffffff,7).toString(16).padStart(6,'0').toUpperCase().match(/../g).join(' ')+'  GUID: 00000000-0000-0000-0000-000000000000\r\nDHCP.....\r\nPXE-E53: No boot filename received\r\nPXE-M0F: Exiting Intel PXE ROM.');continue}
+  }
+  return{fail:'nomedia',txt:`${L.join('\r\n')}${L.length?'\r\n\r\n':''}\x1b[1m${v.fw==='efi'?'UEFI Interactive Shell v2.2\r\nShell> No bootable option or device was found.':'FATAL: No bootable medium found! System halted.'}\x1b[0m`};
+}
+
+/* ---------- execução ---------- */
+const RUN={};   // vmid -> {on, emu, term, el, booted, out, timer, chan, disk}
+function vmRunning(){return Object.values(RUN).filter(r=>r.on)}
+function vmTermFor(v){
+  let r=RUN[v.id];if(r&&r.term)return r;
+  const el=document.createElement('div');el.className='vmx';el.dataset.vm=v.id;$('#vmcons').append(el);
+  const term=new Terminal({cols:100,rows:30,fontFamily:'"JetBrains Mono", monospace',fontSize:14,cursorBlink:true,convertEol:false,scrollback:3000,theme:{background:'#0c0f14',foreground:'#d7dde8',cursor:'#ffd400'}});
+  term.open(el);
+  r=RUN[v.id]=Object.assign(r||{},{vm:v.id,on:false,term,el,booted:false,out:''});
+  term.onData(d=>{const x=RUN[v.id];if(x&&x.emu&&x.on)x.emu.serial0_send(d)});
+  vmFitFont(r);return r;
+}
+function vmFitFont(r){if(!r||!r.term)return;const w=r.el.clientWidth||$('#vmcons').clientWidth||800;const fs=Math.max(9,Math.min(18,Math.floor((w-24)/(100*0.6))));if(r.term.options.fontSize!==fs){r.term.options.fontSize=fs}}
+async function vmStart(v,snap){
+  const msg=$('#vmstat');
+  if(RUN[v.id]?.on)return;
+  const val=vmValidate(v).filter(m=>m[0]==='erro');
+  if(val.length){msg.innerHTML=`<div class="msg erro">${esc(val[0][1])}</div>`;return}
+  try{await vmLoadAssets()}catch(e){msg.innerHTML=`<div class="msg erro">${esc(e.message)}. Confirmem a ligação à Internet e recarreguem a página.</div>`;return}
+  msg.innerHTML='';S.vm.show=v.id;const r=vmTermFor(v);vmShowCons();
+  r.term.reset();r.booted=false;r.out='';
+  const pf=snap?{ok:true,pre:[]}:vmPreflight(v);
+  if(!pf.ok){r.term.write(pf.txt.replace(/\r?\n/g,'\r\n'));r.on=false;r.err=pf.fail;S.vm.fails++;vmLog(`${v.name}: não arrancou (${pf.fail})`);renderVMPanel();later();return}
+  r.err='';
+  r.term.write(`\x1b[2m${v.fw==='efi'?'VirtualBox EFI':'VirtualBox BIOS'} · ${esc(v.name)} · ${fmtMB(v.ram)}\x1b[0m\r\n`);
+  pf.pre.forEach(l=>r.term.write(l.replace(/\r?\n/g,'\r\n')+'\r\n'));
+  r.term.write(`\x1b[2mA arrancar de solab-linux-24.04-i386.iso...\x1b[0m\r\n`);
+  const disk=new ArrayBuffer(v.disk.mb*1024*1024);
+  const emu=new V86({wasm_path:VMBASE+'v86.wasm',bios:{url:VMBASE+'seabios.bin'},vga_bios:{url:VMBASE+'vgabios.bin'},bzimage:{url:VMBASE+'bzImage'},acpi:true,
+    cmdline:`rw console=ttyS0 root=host9p rootfstype=9p rootflags=trans=virtio,cache=loose tsc=reliable mitigations=off solab.host=${vmHostName(v)} solab.cols=100 solab.rows=30`,
+    filesystem:{basefs:{url:VMBASE+'fs.json'},baseurl:VMBASE+'flat/'},memory_size:Math.max(48,Math.min(1024,v.ram))*1024*1024,vga_memory_size:2*1024*1024,
+    hda:{buffer:disk},autostart:!snap,disable_speaker:true,disable_keyboard:true,disable_mouse:true});
+  Object.assign(r,{on:true,emu,disk,started:Date.now(),cfg:JSON.stringify({ram:v.ram,mb:v.disk.mb})});
+  let pend=[],raf=0;
+  emu.add_listener('serial0-output-byte',b=>{pend.push(b);r.out=(r.out+String.fromCharCode(b)).slice(-400);
+    if(!r.booted&&/\(automatic login\)/.test(r.out)){r.booted=true;vmBooted(v)}
+    if(!raf)raf=setTimeout(()=>{raf=0;r.term.write(new Uint8Array(pend));pend=[]},15)});
+  vmNet(v,r);
+  if(snap){await new Promise(ok=>emu.add_listener('emulator-loaded',ok));try{await emu.restore_state(snap.state);r.booted=true;r.term.write(`\r\n\x1b[1;33m[Instantâneo «${snap.nome}» reposto]\x1b[0m\r\n`);emu.serial0_send('\n');await emu.run()}catch(e){r.term.write('\r\nNão foi possível repor o instantâneo: '+e.message+'\r\n')}}
+  r.timer=setInterval(()=>vmCheck(v),3500);
+  S.vm.boots++;vmLog(`${v.name} iniciada${snap?` a partir do instantâneo «${snap.nome}»`:''}`);renderVMPanel();later();setTimeout(()=>r.term.focus(),50);
+}
+function vmBooted(v){vmLog(`${v.name}: o Linux arrancou até à linha de comandos`);if(!S.vm.ok.m1){S.vm.ok.m1=now();S.vm.ev.m1=`${v.name} arrancou; avaria corrigida: ${vmAvariaTxt()}`}renderVMMis();renderVMPanel();later();dots()}
+async function vmStop(v,quiet){
+  const r=RUN[v.id];if(!r)return;clearInterval(r.timer);
+  if(r.emu){try{await vmCheck(v)}catch(e){}try{await r.emu.destroy()}catch(e){}}
+  if(r.chan){try{r.chan.close()}catch(e){}r.chan=null}
+  r.emu=null;r.on=false;r.booted=false;if(!quiet){r.term&&r.term.write('\r\n\x1b[2m[VM desligada]\x1b[0m\r\n');vmLog(`${v.name} desligada`)}
+  renderVMPanel();later();
+}
+function vmStopAll(){Object.values(RUN).forEach(r=>{const v=S.vm.vms.find(x=>x.id===r.vm);if(v&&r.on)vmStop(v,true)});Object.values(RUN).forEach(r=>{r.term&&r.term.dispose();r.el&&r.el.remove()});for(const k in RUN)delete RUN[k]}
+/* rede interna: um BroadcastChannel por equipa e por nome de rede */
+function vmNet(v,r){
+  if(v.net.mode!=='interna')return;
+  const ch=new BroadcastChannel(`solab-eq${nn()}-${v.net.nome.trim().toLowerCase()}`);r.chan=ch;
+  r.emu.add_listener('net0-send',f=>{try{ch.postMessage(f)}catch(e){}});
+  ch.onmessage=e=>{if(r.emu)r.emu.bus.send('net0-receive',new Uint8Array(e.data))};
+  /* VMs na mesma página: o BroadcastChannel não entrega ao próprio objeto, mas entrega aos outros canais com o mesmo nome */
+}
+
+/* ---------- instantâneos (IndexedDB) ---------- */
+const VMDB='solab-vm-instantaneos';
+let vmSnapMsg='';
+const snapMsg=t=>{vmSnapMsg=t;const e=$('#vmsnapmsg');if(e)e.textContent=t};
+function vmDb(){return new Promise((ok,ko)=>{const q=indexedDB.open(VMDB,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+async function vmDbDo(mode,fn){const db=await vmDb();return new Promise((ok,ko)=>{const t=db.transaction('s',mode);const st=t.objectStore('s');const q=fn(st);t.oncomplete=()=>{ok(q&&q.result);db.close()};t.onerror=()=>{ko(t.error);db.close()}})}
+async function gz(buf,inv){const s=new Blob([buf]).stream().pipeThrough(inv?new DecompressionStream('gzip'):new CompressionStream('gzip'));return await new Response(s).arrayBuffer()}
+async function vmSnap(v){
+  const r=RUN[v.id];if(!r||!r.on||!r.booted){snapMsg('Liguem a VM e esperem pela linha de comandos antes de tirar um instantâneo.');return}
+  const list=S.vm.snaps[v.id]||(S.vm.snaps[v.id]=[]);if(list.length>=3){snapMsg('Já têm 3 instantâneos desta VM. Apaguem um antes de tirar outro.');return}
+  const nome=($('#vmsnapname').value.trim()||`Instantâneo ${list.length+1}`).slice(0,40);
+  snapMsg('A guardar o instantâneo (alguns segundos)...');
+  try{await r.emu.stop();const st=await r.emu.save_state();await r.emu.run();const z=await gz(st);const id=`eq${nn()}-${v.id}-${Date.now()}`;
+    await vmDbDo('readwrite',s=>s.put(z,id));list.push({id,nome,quando:new Date().toLocaleString('pt-PT'),mb:Math.round(z.byteLength/1048576),cfg:r.cfg});S.vm.snapTaken=true;vmLog(`${v.name}: instantâneo «${nome}» tirado`);
+    if(!S.vm.ok.m5){S.vm.ok.m5=now();S.vm.ev.m5=`«${nome}» de ${v.name}`}
+    snapMsg(`Instantâneo «${nome}» guardado neste navegador (${Math.round(z.byteLength/1048576)} MB).`);$('#vmsnapname').value='';renderVMPanel();renderVMMis();later();dots()}
+  catch(e){snapMsg('Não foi possível guardar: '+(e&&e.name==='QuotaExceededError'?'o navegador não tem espaço.':e.message));try{await r.emu.run()}catch(x){}}
+}
+async function vmSnapRestore(v,s){
+  const cur=JSON.stringify({ram:v.ram,mb:v.disk.mb});
+  if(s.cfg&&s.cfg!==cur){snapMsg('A RAM ou o disco da VM mudaram desde este instantâneo. Voltem a pôr os mesmos valores para o repor.');return}
+  snapMsg('A repor o instantâneo...');
+  try{const z=await vmDbDo('readonly',st=>st.get(s.id));if(!z){snapMsg('Este instantâneo já não existe neste navegador.');return}const state=await gz(z,true);
+    if(RUN[v.id]?.on)await vmStop(v,true);await vmStart(v,{state,nome:s.nome});vmLog(`${v.name}: instantâneo «${s.nome}» reposto`);if(!S.vm.ev.repor)S.vm.ev.repor=now();snapMsg(`Instantâneo «${s.nome}» reposto.`);later()}
+  catch(e){msg.textContent='Não foi possível repor: '+e.message}
+}
+async function vmSnapDel(v,s){try{await vmDbDo('readwrite',st=>st.delete(s.id))}catch(e){}S.vm.snaps[v.id]=(S.vm.snaps[v.id]||[]).filter(x=>x.id!==s.id);vmLog(`${v.name}: instantâneo «${s.nome}» apagado`);renderVMPanel();later()}
+
+/* ---------- verificação das missões a partir do estado real da VM ---------- */
+const dec=new TextDecoder();
+async function vmRead(emu,p){try{return dec.decode(await emu.read_file(p))}catch(e){return null}}
+function vmInode(emu,p){try{const fs=emu.fs9p,q=fs.SearchPath(p);if(q.id<0)return null;const n=fs.inodes[q.id];return{mode:n.mode,uid:n.uid,gid:n.gid}}catch(e){return null}}
+const VMCTX={};
+async function vmCheck(v){
+  const r=RUN[v.id];if(!r||!r.emu||!r.booted)return;const e=r.emu;
+  const [pw,gr,sh,est,h1,h2]=await Promise.all(['/etc/passwd','/etc/group','/etc/shadow','/var/lib/solab/estado','/home/aluno/.bash_history','/root/.bash_history'].map(p=>vmRead(e,p)));
+  const c={v,pw:pw||'',gr:gr||'',sh:sh||'',est:est||'',part:vmInode(e,'/home/partilha')};
+  /* histórico de comandos: só as linhas novas */
+  [['aluno',h1],['root',h2]].forEach(([u,h])=>{if(h==null)return;const lines=h.split('\n').filter(x=>x.trim()&&!x.startsWith('#'));const k=v.id+':'+u;const seen=S.vm.hseen[k]||0;if(lines.length<seen){S.vm.hseen[k]=lines.length;return}
+    lines.slice(seen).forEach(c2=>S.vm.hist.push({vm:v.name,u,c:c2.slice(0,300)}));S.vm.hseen[k]=lines.length});
+  if(S.vm.hist.length>600)S.vm.hist.splice(0,S.vm.hist.length-600);
+  VMCTX[v.id]=c;
+  let ch=false;VMM().forEach(m=>{if(!S.vm.ok[m.k]&&m.chk){let ev=null;try{ev=m.chk(c)}catch(x){}if(ev){S.vm.ok[m.k]=now();S.vm.ev[m.k]=String(ev);vmLog(`Missão concluída: ${m.t}`);ch=true}}});
+  if(ch){renderVMMis();dots()}later();
+}
+const vmHasCmd=re=>S.vm.hist.some(h=>h.c.split(/;|&&|\|\||\|/).some(x=>re.test(x.trim().replace(/^sudo\s+(-\S+\s+)*/,''))));
+function grp(gr,name){const l=gr.split('\n').find(x=>x.split(':')[0]===name);if(!l)return null;const f=l.split(':');return{gid:+f[2],mem:(f[3]||'').split(',').filter(Boolean)}}
+function pwHash(sh,u){const l=sh.split('\n').find(x=>x.split(':')[0]===u);return l?l.split(':')[1]:null}
+function userIn(c,u,g){const G=grp(c.gr,g);if(!G)return false;if(G.mem.includes(u))return true;const l=c.pw.split('\n').find(x=>x.split(':')[0]===u);return !!l&&+l.split(':')[3]===G.gid}
+function estSec(est,k){const m=est.split('#'+k+'\n')[1];return m?m.split('\n#')[0]:''}
+function vmAvariaTxt(){return{iso:'unidade ótica vazia',ordem:'ordem de arranque sem unidade ótica',virt:'virtualização desativada no anfitrião e unidade ótica vazia',ram:'RAM insuficiente',isowin:'ISO errada na unidade ótica',pxe:'arranque só pela rede',pae:'PAE/NX desativado',sb:'Secure Boot com kernel não assinado'}[vmAvaria()]}
+const VMM=()=>{const g=`equipa${nn()}`,ip1=vmIp(10),ip2=vmIp(20);return[
+ {k:'m1',t:'Diagnosticar a avaria e arrancar o Linux',d:`O técnico anterior deixou a VM SOLAB-EQ${nn()} criada, mas ela não arranca. Iniciem-na, leiam a mensagem de erro, corrijam as definições (ou o anfitrião) e voltem a iniciar até aparecer a linha de comandos.`,h:'Leiam o ecrã da VM com atenção: a mensagem diz o que falta. Vejam Sistema (firmware, RAM, ordem de arranque, PAE) e Armazenamento (unidade ótica).'},
+ {k:'m2',t:'Conhecer o sistema',d:'Mostrem a versão do kernel, a distribuição, a memória e os discos. Comparem a RAM com o que configuraram no hipervisor.',h:'uname -a ; cat /etc/os-release ; free -h ; lsblk',chk:()=>vmHasCmd(/^uname\b/)&&vmHasCmd(/(cat\s+\/etc\/os-release|lsb_release)/)&&vmHasCmd(/^free\b/)&&vmHasCmd(/^lsblk\b/)&&'uname, os-release, free e lsblk executados'},
+ {k:'m3',t:'Grupo e contas',d:`Criem o grupo ${g} e os utilizadores tecnico1 e tecnico2, com pasta pessoal, membros desse grupo e com palavra-passe definida.`,h:`sudo groupadd ${g} ; sudo useradd -m -s /bin/bash -G ${g} tecnico1 ; sudo passwd tecnico1  (o mesmo para tecnico2) ; id tecnico1`,chk:c=>['tecnico1','tecnico2'].every(u=>userIn(c,u,g)&&/^\$/.test(pwHash(c.sh,u)||''))&&`${g}: tecnico1, tecnico2 (palavras-passe definidas)`},
+ {k:'m4',t:'Pasta partilhada da equipa',d:`Criem /home/partilha com o grupo ${g}, permissões 2770 (dono e grupo podem tudo, outros nada, ficheiros novos herdam o grupo).`,h:`sudo mkdir /home/partilha ; sudo chgrp ${g} /home/partilha ; sudo chmod 2770 /home/partilha ; ls -ld /home/partilha`,chk:c=>{const G=grp(c.gr,g);return c.part&&G&&(c.part.mode&0o170000)===0o040000&&(c.part.mode&0o7777)===0o2770&&c.part.gid===G.gid&&`drwxrws--- grupo ${g}`}},
+ {k:'m5',t:'Tirar um instantâneo',d:'Antes de mexerem no disco, tirem um instantâneo da VM (quadro «Instantâneos»). Se algo correr mal, podem voltar a este ponto.',h:'Escrevam um nome, por exemplo «antes do disco», e carreguem em «Tirar instantâneo». A VM tem de estar ligada.'},
+ {k:'m6',t:'Preparar o disco de dados',d:'O disco virtual aparece como /dev/sda. Criem uma partição, formatem-na em ext4 e montem-na em /mnt/dados.',h:'lsblk ; sudo fdisk /dev/sda  (n, p, 1, Enter, Enter, w) ; sudo mkfs.ext4 /dev/sda1 ; sudo mkdir -p /mnt/dados ; sudo mount /dev/sda1 /mnt/dados ; df -h /mnt/dados',chk:c=>/^\/dev\/sda1 \/mnt\/dados ext4 /m.test(estSec(c.est,'mounts'))&&'/dev/sda1 montado em /mnt/dados (ext4)'},
+ {k:'m7',t:'Permissões especiais com ACL',d:'Deem ao tecnico2 permissões rwx em /mnt/dados com uma ACL, sem mudar o dono nem o grupo. Confirmem com getfacl.',h:'sudo setfacl -m u:tecnico2:rwx /mnt/dados ; getfacl /mnt/dados ; ls -ld /mnt/dados  (o + no fim indica ACL)',chk:c=>/^\/mnt\/dados user:tecnico2:rwx/m.test(estSec(c.est,'acl'))&&'user:tecnico2:rwx em /mnt/dados'},
+ {k:'m8',t:'Duas VMs em rede interna',d:`Clonem a VM (nome CLIENTE-EQ${nn()}), ponham as duas na mesma rede interna e liguem-nas. Deem o IP ${ip1}/24 à primeira e ${ip2}/24 ao clone e testem a ligação com ping.`,h:`Na primeira: sudo ip addr add ${ip1}/24 dev eth0 ; no clone: sudo ip addr add ${ip2}/24 dev eth0 ; depois ping -c 3 ${ip1}`,chk:c=>{const me=estSec(c.est,'ip'),nb=estSec(c.est,'neigh');const mine=me.includes(ip1+'/24')?ip2:me.includes(ip2+'/24')?ip1:null;if(!mine)return false;const re=new RegExp('^'+mine.replace(/\./g,'\\.')+' dev eth0 lladdr','m');return re.test(nb)&&`${c.v.name} (${mine===ip2?ip1:ip2}) comunicou com ${mine}`}}
+]};
+function renderVMMis(){const L=VMM();const d=L.map(m=>!!S.vm.ok[m.k]);const first=d.indexOf(false);
+  $('#vmm').innerHTML=L.map((m,i)=>`<li class="${d[i]?'done':''}${i===first?' cur':''}"><b>${esc(m.t)}</b>${esc(m.d)}${d[i]&&S.vm.ev[m.k]?`<div class="small ok-t" style="margin-top:4px">Verificado: ${esc(S.vm.ev[m.k])}</div>`:''}<details><summary>Dica</summary><code>${esc(m.h)}</code></details></li>`).join('');
+  $('#vmp').style.width=(d.filter(Boolean).length/L.length*100)+'%'}
+
+/* ---------- interface ---------- */
+function vmField(id,lab,html,help){return `<div><label for="${id}">${lab}</label>${html}${help?`<div class="small">${help}</div>`:''}</div>`}
+function vmSel(id,opts,cur){return `<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function renderVMList(){
+  $('#vmlist').innerHTML=S.vm.vms.map(v=>{const r=RUN[v.id];const st=r&&r.on?(r.booted?'Em execução':'A arrancar'):r&&r.err?'Falhou o arranque':'Desligada';
+    return `<button class="vmitem${v.id===S.vm.sel?' on':''}" data-id="${v.id}" aria-pressed="${v.id===S.vm.sel}"><b>${esc(v.name)}</b><span>${esc(VMOS.find(o=>o[0]===v.os)[1].split('· ')[1])} · ${fmtMB(v.ram)} · ${st}</span></button>`}).join('');
+  $('#vmlist').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{S.vm.sel=b.dataset.id;if(RUN[b.dataset.id]?.term)S.vm.show=b.dataset.id;renderVMPanel();vmShowCons();later()});
+}
+function renderVMSettings(){
+  const v=vmCur(),r=RUN[v.id],lock=!!(r&&r.on),h=T().host,tab=S.vm.tab;
+  const tabs=[['geral','Geral'],['sistema','Sistema'],['armaz','Armazenamento'],['rede','Rede'],['pastas','Pastas partilhadas']];
+  let body='';
+  if(tab==='geral')body=vmField('vxName','Nome',`<input type="text" id="vxName" value="${esc(v.name)}" maxlength="30">`,'O nome da VM passa a ser o nome da máquina no Linux.')+vmField('vxOs','Tipo e versão',vmSel('vxOs',VMOS,v.os))+`<div><label class="chk"><input type="checkbox" id="vxGa"${v.ga?' checked':''}> Guest Additions instaladas</label><div class="small">Melhoram o ecrã, o rato e permitem pastas partilhadas. Instalam-se dentro do convidado.</div></div>`;
+  if(tab==='sistema'){const max=v.os==='win11'?Math.max(4096,(h.ram-2)*1024):1024,step=v.os==='win11'?512:32;
+    body=vmField('vxRam',`Memória base: <b id="vxRamO">${fmtMB(v.ram)}</b>`,`<input type="range" id="vxRam" min="${v.os==='win11'?1024:32}" max="${max}" step="${step}" value="${Math.min(v.ram,max)}" style="width:100%;min-height:44px">`,v.os==='win11'?'':'SO Lab Linux: recomendado 128 a 256 MB.')
+     +vmField('vxCpu',`Processadores: <b id="vxCpuO">${v.cpu}</b>`,`<input type="range" id="vxCpu" min="1" max="${h.cores+2}" step="1" value="${v.cpu}" style="width:100%;min-height:44px">`,`O anfitrião tem ${h.cores} núcleos.`)
+     +vmField('vxFw','Firmware',vmSel('vxFw',[['bios','BIOS'],['efi','EFI']],v.fw))
+     +`<div><label class="chk"><input type="checkbox" id="vxSb"${v.sb?' checked':''}${v.fw==='efi'?'':' disabled'}> Secure Boot${v.fw==='efi'?'':' (só com EFI)'}</label><label class="chk"><input type="checkbox" id="vxTpm"${v.tpm?' checked':''}> TPM 2.0 virtual</label><label class="chk"><input type="checkbox" id="vxPae"${v.pae?' checked':''}> PAE/NX ativo</label></div>`
+     +`<div style="grid-column:1/-1"><label>Ordem de arranque</label><ol class="bootord">${v.boot.map(([d,on],i)=>`<li><label class="chk" style="margin:0"><input type="checkbox" data-bo="${i}"${on?' checked':''}> ${VMDEV[d]}</label><span><button class="ghost sm" data-up="${i}" aria-label="Subir ${VMDEV[d]}"${i?'':' disabled'}>↑</button><button class="ghost sm" data-dn="${i}" aria-label="Descer ${VMDEV[d]}"${i<v.boot.length-1?'':' disabled'}>↓</button></span></li>`).join('')}</ol></div>`}
+  if(tab==='armaz')body=vmField('vxIso','Controlador IDE · unidade ótica',vmSel('vxIso',VMISO,v.iso))+vmField('vxDmb','Disco de dados (/dev/sda)',vmSel('vxDmb',VMDISK.map(x=>[x,x+' MB']),v.disk.mb),'O SO Lab Linux arranca da ISO; o disco começa vazio para o prepararem.')+vmField('vxDfmt','Formato do ficheiro do disco',vmSel('vxDfmt',Object.entries(VMFMT),v.disk.fmt))+vmField('vxDty','Alocação',vmSel('vxDty',[['dinamico','Dinâmico (cresce com o uso)'],['fixo','Tamanho fixo (reservado já)']],v.disk.type));
+  if(tab==='rede')body=vmField('vxNet','Placa 1 ligada a',vmSel('vxNet',VMNET,v.net.mode))+(v.net.mode==='interna'?vmField('vxNetN','Nome da rede interna',`<input type="text" id="vxNetN" value="${esc(v.net.nome)}" maxlength="20">`,'Só as VMs com o mesmo nome de rede interna comunicam.'):'')+`<div class="small" style="grid-column:1/-1">Nesta bancada só a rede interna funciona a sério (entre as VMs desta página). Não há Internet.</div>`;
+  if(tab==='pastas')body=`<div style="grid-column:1/-1">${v.shares.length?`<ul style="margin:0 0 8px;padding-left:18px">${v.shares.map((s,i)=>`<li><code>${esc(s.nome)}</code> → ${esc(s.caminho)} <button class="ghost sm" data-rmsh="${i}">Remover</button></li>`).join('')}</ul>`:'<p class="small">Sem pastas partilhadas.</p>'}</div>`+vmField('vxShN','Nome da partilha',`<input type="text" id="vxShN" placeholder="docs" maxlength="20">`)+vmField('vxShP','Pasta no anfitrião',`<input type="text" id="vxShP" placeholder="C:\\Users\\aluno\\Documentos" maxlength="60">`)+`<div><button class="ghost" id="vxShAdd">Adicionar partilha</button></div><div class="small" style="grid-column:1/-1">${v.ga?'Dentro do Linux montava-se com <code>sudo mount -t vboxsf docs /mnt/docs</code>. Nesta bancada as pastas partilhadas ficam só no simulador.':'<span class="warn-t">Sem Guest Additions as pastas partilhadas não funcionam dentro do convidado.</span>'}</div>`;
+  $('#vmset').innerHTML=`<div class="vtabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${k===tab?'on':''}" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>${lock?'<div class="msg aviso" style="margin:10px 14px 0">A VM está ligada: desliguem-na para mudar as definições.</div>':''}<fieldset class="in" ${lock?'disabled':''} style="border:0;margin:0">${body}</fieldset><div style="padding:0 14px 14px">${vmValidate(v).map(([l,t])=>`<div class="msg ${l}">${esc(t)}</div>`).join('')}</div>`;
+  $('#vmset').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.vm.tab=b.dataset.tab;renderVMSettings();later()});
+  const ch=(id,fn,ev='change')=>{const e=$('#'+id);if(e)e.addEventListener(ev,()=>{const old=JSON.stringify(v);fn(e);if(JSON.stringify(v)!==old)vmLog(`${v.name}: definição alterada (${id.slice(2)})`);renderVMSettings();renderVMList();later()})};
+  ch('vxName',e=>{v.name=e.value.trim()||v.name});ch('vxOs',e=>{v.os=e.value;if(v.os==='win11'){v.ram=Math.max(v.ram,4096);v.fw='efi';v.tpm=true;v.sb=true;if(v.iso==='solab')v.iso='win11'}else if(v.ram>1024)v.ram=256});ch('vxGa',e=>v.ga=e.checked);
+  const rr=$('#vxRam');if(rr){rr.oninput=()=>{$('#vxRamO').textContent=fmtMB(+rr.value)};ch('vxRam',e=>v.ram=+e.value)}
+  const rc=$('#vxCpu');if(rc){rc.oninput=()=>{$('#vxCpuO').textContent=rc.value};ch('vxCpu',e=>v.cpu=+e.value)}
+  ch('vxFw',e=>{v.fw=e.value;if(v.fw==='bios')v.sb=false});ch('vxSb',e=>v.sb=e.checked);ch('vxTpm',e=>v.tpm=e.checked);ch('vxPae',e=>v.pae=e.checked);
+  $('#vmset').querySelectorAll('[data-bo]').forEach(b=>b.onchange=()=>{v.boot[+b.dataset.bo][1]=b.checked;vmLog(`${v.name}: ordem de arranque alterada`);renderVMSettings();later()});
+  $('#vmset').querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!=null?i-1:i+1;[v.boot[i],v.boot[j]]=[v.boot[j],v.boot[i]];vmLog(`${v.name}: ordem de arranque alterada`);renderVMSettings();later()});
+  ch('vxIso',e=>v.iso=e.value);ch('vxDmb',e=>v.disk.mb=+e.value);ch('vxDfmt',e=>v.disk.fmt=e.value);ch('vxDty',e=>v.disk.type=e.value);
+  ch('vxNet',e=>v.net.mode=e.value);ch('vxNetN',e=>v.net.nome=e.value.trim()||'intnet');
+  const sa=$('#vxShAdd');if(sa)sa.onclick=()=>{const n=$('#vxShN').value.trim(),p=$('#vxShP').value.trim();if(!n||!p)return;v.shares.push({nome:n,caminho:p});vmLog(`${v.name}: pasta partilhada «${n}» adicionada`);renderVMSettings();later()};
+  $('#vmset').querySelectorAll('[data-rmsh]').forEach(b=>b.onclick=()=>{v.shares.splice(+b.dataset.rmsh,1);renderVMSettings();later()});
+}
+function renderVMSnaps(){
+  const v=vmCur(),list=S.vm.snaps[v.id]||[],r=RUN[v.id];
+  $('#vmsnaps').innerHTML=`<b>Instantâneos de ${esc(v.name)}</b>${list.length?`<ul class="snl">${list.map((s,i)=>`<li><span><b>${esc(s.nome)}</b><br><span class="small">${esc(s.quando)} · ${s.mb} MB</span></span><span class="row"><button class="ghost sm" data-rs="${i}">Repor</button><button class="ghost sm" data-ds="${i}">Apagar</button></span></li>`).join('')}</ul>`:'<p class="small" style="margin:6px 0">Ainda não há instantâneos.</p>'}<div class="row"><input type="text" id="vmsnapname" placeholder="Nome do instantâneo" maxlength="40" style="flex:1;min-width:10em" aria-label="Nome do instantâneo"><button id="vmsnapbtn"${r&&r.on&&r.booted?'':' disabled'}>Tirar instantâneo</button></div><p class="small" id="vmsnapmsg" aria-live="polite" style="margin:6px 0 0">${esc(vmSnapMsg)}</p><p class="small" style="margin:6px 0 0">Ficam guardados só neste navegador (máximo 3 por VM).</p>`;
+  $('#vmsnapbtn').onclick=()=>vmSnap(v);
+  $('#vmsnaps').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>vmSnapRestore(v,list[+b.dataset.rs]));
+  $('#vmsnaps').querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';setTimeout(()=>{b.dataset.c='';b.textContent='Apagar'},3000);return}vmSnapDel(v,list[+b.dataset.ds])});
+}
+function renderVMPanel(){
+  if(!S||!S.vm||!$('#vmlist'))return;
+  const v=vmCur(),r=RUN[v.id],on=!!(r&&r.on);
+  renderVMList();renderVMSettings();renderVMSnaps();
+  $('#vmstart').disabled=on;$('#vmstop').disabled=!on;$('#vmreset').disabled=!on;$('#vmclone').disabled=S.vm.vms.length>=3;$('#vmdel').disabled=on||S.vm.vms.length<2;
+  $('#vmrun2').textContent=vmRunning().length?vmRunning().length+' VM ligada'+(vmRunning().length>1?'s':''):'Nenhuma VM ligada';
+  const h=T().host;$('#vmhost').innerHTML=`<b>Anfitrião ${esc(h.id)}</b> · ${h.ram} GB RAM · ${h.cores} núcleos · virtualização <span class="${S.l2.hostVirt?'ok-t':'bad-t'}">${S.l2.hostVirt?'ativada':'desativada'}</span>${S.l2.hostVirt?'':' · <a href="#lab02">resolver no Lab 02</a>'}<br><span class="small">VMs ligadas: ${vmRunning().length} · RAM em uso pelas VMs: ${fmtMB(vmRunning().reduce((a,x)=>a+(S.vm.vms.find(y=>y.id===x.vm)?.ram||0),0))}</span>`;
+  const sh=S.vm.show&&RUN[S.vm.show]?.term?S.vm.show:null;
+  $('#vmctabs').innerHTML=Object.values(RUN).filter(x=>x.term).map(x=>{const vv=S.vm.vms.find(y=>y.id===x.vm);return vv?`<button class="${x.vm===sh?'on':''}" data-cs="${x.vm}">${esc(vv.name)}${x.on?' ●':''}</button>`:''}).join('');
+  $('#vmctabs').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{S.vm.show=b.dataset.cs;vmShowCons();renderVMPanel()});
+  $('#vmrun').innerHTML=r&&r.err?'<div class="msg erro">A VM não arrancou. Leiam o ecrã, corrijam as definições e voltem a iniciar.</div>':on&&!r.booted?'<div class="msg aviso">A arrancar o Linux (15 a 40 segundos na primeira vez)...</div>':'';
+}
+function vmShowCons(){const sh=S.vm.show;let any=false;Object.values(RUN).forEach(x=>{if(!x.el)return;const vis=x.vm===sh;x.el.style.display=vis?'block':'none';if(vis){any=true;vmFitFont(x)}});$('#vmempty').style.display=any?'none':'block'}
+function vmOVF(v){const ram=v.ram;return `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Descritor OVF gerado pela Bancada de SO (exportação simulada, sem o disco) -->
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References><File ovf:id="file1" ovf:href="${esc(v.name)}-disk001.${v.disk.fmt==='vdi'?'vmdk':v.disk.fmt}"/></References>
+  <DiskSection><Info>Discos virtuais</Info><Disk ovf:diskId="vmdisk1" ovf:capacity="${v.disk.mb*1048576}" ovf:fileRef="file1"/></DiskSection>
+  <NetworkSection><Info>Redes</Info><Network ovf:name="${esc(v.net.mode==='interna'?v.net.nome:v.net.mode)}"/></NetworkSection>
+  <VirtualSystem ovf:id="${esc(v.name)}">
+    <Info>Máquina virtual</Info>
+    <OperatingSystemSection ovf:id="${v.os==='win11'?103:v.os==='ubuntu64'?94:101}"><Info>SO convidado</Info><Description>${esc(VMOS.find(o=>o[0]===v.os)[1])}</Description></OperatingSystemSection>
+    <VirtualHardwareSection>
+      <Item><rasd:ResourceType>3</rasd:ResourceType><rasd:VirtualQuantity>${v.cpu}</rasd:VirtualQuantity><rasd:ElementName>${v.cpu} CPU</rasd:ElementName></Item>
+      <Item><rasd:ResourceType>4</rasd:ResourceType><rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits><rasd:VirtualQuantity>${ram}</rasd:VirtualQuantity><rasd:ElementName>${ram} MB de memória</rasd:ElementName></Item>
+      <Item><rasd:ResourceType>17</rasd:ResourceType><rasd:HostResource>ovf:/disk/vmdisk1</rasd:HostResource><rasd:ElementName>Disco 1</rasd:ElementName></Item>
+      <Item><rasd:ResourceType>10</rasd:ResourceType><rasd:Connection>${esc(v.net.mode==='interna'?v.net.nome:v.net.mode)}</rasd:Connection><rasd:ElementName>Placa de rede 1</rasd:ElementName></Item>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>`}
+function vmBind(){
+  $('#vmstart').onclick=()=>vmStart(vmCur());
+  $('#vmstop').onclick=()=>vmStop(vmCur());
+  $('#vmreset').onclick=async()=>{const v=vmCur();await vmStop(v,true);vmLog(`${v.name}: reposta (arranque de novo)`);vmStart(v)};
+  $('#vmnew').onclick=()=>{if(S.vm.vms.length>=3){$('#vmstat').innerHTML='<div class="msg aviso">Nesta bancada podem ter até 3 VMs.</div>';return}let n=S.vm.vms.length+1,name;do{name=`VM${n}-EQ${nn()}`;n++}while(S.vm.vms.some(x=>x.name===name));const v=vmBlank(name);v.iso='';S.vm.vms.push(v);S.vm.sel=v.id;S.vm.tab='geral';vmLog(`VM ${name} criada`);renderVMPanel();later()};
+  $('#vmclone').onclick=()=>{const s=vmCur();if(S.vm.vms.length>=3)return;const v=JSON.parse(JSON.stringify(s));v.id='v'+Math.random().toString(36).slice(2,8);v.name=S.vm.vms.some(x=>x.name===`CLIENTE-EQ${nn()}`)?s.name+'-clone':`CLIENTE-EQ${nn()}`;S.vm.vms.push(v);S.vm.sel=v.id;vmLog(`${s.name} clonada para ${v.name} (clone completo, novos endereços MAC)`);$('#vmstat').innerHTML=`<div class="msg ok">Clone completo criado: ${esc(v.name)}. Recebeu novos endereços MAC e um disco vazio novo. Os ficheiros alterados dentro da VM original não passam para o clone: o clone arranca do zero.</div>`;renderVMPanel();later()};
+  $('#vmdel').onclick=()=>{const v=vmCur(),b=$('#vmdel');if(S.vm.vms.length<2)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar remoção';setTimeout(()=>{b.dataset.c='';b.textContent='Remover'},3000);return}b.dataset.c='';b.textContent='Remover';(S.vm.snaps[v.id]||[]).forEach(s=>vmDbDo('readwrite',st=>st.delete(s.id)).catch(()=>{}));delete S.vm.snaps[v.id];const r=RUN[v.id];if(r){r.term&&r.term.dispose();r.el&&r.el.remove();delete RUN[v.id]}S.vm.vms=S.vm.vms.filter(x=>x!==v);S.vm.sel=S.vm.vms[0].id;vmLog(`VM ${v.name} removida`);renderVMPanel();vmShowCons();later()};
+  $('#vmexp').onclick=()=>{const v=vmCur(),x=vmOVF(v);try{const u=URL.createObjectURL(new Blob([x],{type:'application/xml'}));const a=document.createElement('a');a.href=u;a.download=`${v.name}.ovf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}vmLog(`${v.name} exportada (descritor OVF)`);S.vm.ev.ovf=now();$('#vmstat').innerHTML=`<div class="msg ok">Descarregaram o descritor ${esc(v.name)}.ovf. Um ficheiro .ova verdadeiro junta este descritor, o disco (.vmdk) e um manifesto (.mf) num só ficheiro, que outro hipervisor consegue importar.</div>`;later()};
+  try{new ResizeObserver(()=>{const r=RUN[S.vm?.show];r&&vmFitFont(r)}).observe($('#vmcons'))}catch(e){window.addEventListener('resize',()=>{const r=RUN[S.vm?.show];r&&vmFitFont(r)})}
+  TW.attach($('#vmcons'),{font:false,mission:()=>{const L=VMM(),m=L.find(x=>!S.vm.ok[x.k]);return m?m.t+'. '+m.d:'todas as missões concluídas'}});
+}
+function renderVM(){if(!$('#vmlist'))return;$('#vmbrief').innerHTML=`<h3 style="margin-top:0">Pedido</h3><p>O técnico anterior deixou no hipervisor do ${esc(T().host.id)} a VM <b>SOLAB-EQ${nn()}</b> para os testes da equipa, mas ela não arranca. Ponham-na a funcionar e preparem nela as contas, a pasta partilhada, o disco de dados e a rede.</p><p class="small" style="margin:0">Aqui o Linux é verdadeiro: os comandos que escreverem mudam mesmo o sistema. As verificações leem o estado da VM.</p>`;renderVMPanel();renderVMMis();vmShowCons()}
+function vmLeave(){/* ao sair da secção as VMs continuam ligadas em fundo */}
+function vmDone(){return VMM().every(m=>S.vm.ok[m.k])}
+function vmReportLines(A){
+  const v0=S.vm,d=VMM();A('');A(`== LAB 02 · VM LINUX (Linux verdadeiro no navegador) · ${d.filter(m=>v0.ok[m.k]).length}/${d.length} missões ==`);
+  A(`Avaria inicial da VM SOLAB-EQ${nn()}: ${v0.ok.m1?vmAvariaTxt()+' (resolvida)':'por resolver'}`);
+  v0.vms.forEach(v=>{A(`VM ${v.name}: ${VMOS.find(o=>o[0]===v.os)[1]} · ${fmtMB(v.ram)} · ${v.cpu} CPU · ${v.fw==='efi'?'EFI':'BIOS'}${v.sb?' · Secure Boot':''}${v.tpm?' · TPM 2.0':''}${v.pae?'':' · sem PAE'}`);A(`  Arranque: ${v.boot.filter(b=>b[1]).map(b=>VMDEV[b[0]]).join(' → ')||'nenhum dispositivo'} · ótico: ${VMISO.find(o=>o[0]===v.iso)[1]}`);A(`  Disco: ${v.disk.mb} MB ${v.disk.type==='fixo'?'fixo':'dinâmico'} ${v.disk.fmt.toUpperCase()} · rede: ${VMNET.find(n=>n[0]===v.net.mode)[1]}${v.net.mode==='interna'?' «'+v.net.nome+'»':''}${v.ga?' · Guest Additions':''}${v.shares.length?' · partilhas: '+v.shares.map(s=>s.nome).join(', '):''}`)});
+  d.forEach(m=>A(`  [${v0.ok[m.k]?'x':' '}] ${m.t}${v0.ok[m.k]&&v0.ev[m.k]?' — '+v0.ev[m.k]:''}`));
+  A(`Arranques: ${v0.boots} · arranques falhados: ${v0.fails} · instantâneos: ${Object.values(v0.snaps).reduce((a,l)=>a+l.length,0)}`);
+  if(v0.log.length){A('Registo do hipervisor:');v0.log.slice(-25).forEach(x=>A('  '+x))}
+  A('Comandos na VM (últimos):');v0.hist.slice(-40).forEach(h=>A(`  ${h.vm} ${h.u==='root'?'#':'$'} ${h.c}`));
+}
+function vmPlLab(){const d=VMM(),k=d.filter(m=>S.vm.ok[m.k]).length;
+  return{id:'LAB02V',titulo:'Lab 02 · VM Linux (Linux verdadeiro)',estado:k===d.length?'concluido':(S.vm.boots||S.vm.fails||S.vm.log.length>1)?'em_curso':'por_iniciar',
+   componentes:[{nome:'Missões verificadas na VM',valor:k/d.length,detalhe:`${k}/${d.length}`},{nome:'Avaria diagnosticada',valor:S.vm.ok.m1?1:0,detalhe:S.vm.ok.m1?vmAvariaTxt():'não'}],
+   missoes:d.map(m=>({t:m.t,ok:!!S.vm.ok[m.k]})),respostas:[],acoes:S.vm.log.slice(),tentativas:S.vm.boots+S.vm.fails,errosComando:S.vm.fails,comandos:S.vm.hist.map(h=>({onde:h.vm,c:h.c}))}}
+
 /* ---------- relatório ---------- */
 function report(){
   const t=T(),L=[];const A=s=>L.push(s);
@@ -963,6 +1351,7 @@ function report(){
    A('Requisitos do cliente:');l3Reqs().forEach(([x,y])=>A(`  [${y?'x':' '}] ${x}`));
    if(s.log.length){A('Registo da VM:');s.log.slice(-20).forEach(x=>A('  '+x))}
    L3Q().forEach(([k,q])=>{A('');A(q);A(s.ans[k]?.trim()||'(sem resposta)')})}
+  vmReportLines(A);
   const ld=misDone(LXM()),wd=misDone(WXM());
   A('');A(`== TERMINAL UBUNTU · ${ld.filter(Boolean).length}/${ld.length} missões ==`);LXM().forEach((m,i)=>A(`  [${ld[i]?'x':' '}] ${m.t}`));A('Últimos comandos:');S.lx.hist.slice(-25).forEach(h=>A('  $ '+h));
   A('');A(`== TERMINAL WINDOWS · ${wd.filter(Boolean).length}/${wd.length} missões ==`);WXM().forEach((m,i)=>A(`  [${wd[i]?'x':' '}] ${m.t}`));A('Últimos comandos:');S.wx.hist.slice(-25).forEach(h=>A('  > '+h));
@@ -970,7 +1359,7 @@ function report(){
 }
 function renderReport(){$('#rep').textContent=report();PLP&&PLP.redraw()}
 /* ---------- entrega à professora ---------- */
-const BLABS={LAB01:'Lab 01 · Interpretar o equipamento',LAB02:'Lab 02 · Planear e criar a máquina virtual',LAB03:'Lab 03 · Instalar o Ubuntu',BUBU:'Bancada · Terminal Ubuntu',BWIN:'Bancada · Terminal Windows'};
+const BLABS={LAB01:'Lab 01 · Interpretar o equipamento',LAB02:'Lab 02 · Planear e criar a máquina virtual',LAB02V:'Lab 02 · VM Linux (Linux verdadeiro)',LAB03:'Lab 03 · Instalar o Ubuntu',BUBU:'Bancada · Terminal Ubuntu',BWIN:'Bancada · Terminal Windows'};
 const wn=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
 function ansPart(Q,ans){const a=Q.map(([k,q])=>({p:q,r:ans[k]||''}));return{respostas:a,comp:{nome:'Respostas escritas completas',valor:a.length?a.filter(x=>x.r.trim().length>20).length/a.length:0,detalhe:`${a.filter(x=>x.r.trim().length>20).length}/${a.length}`},any:a.some(x=>x.r.trim())}}
 function plLabs(){const L=[];
@@ -982,6 +1371,7 @@ function plLabs(){const L=[];
    L.push({id:'LAB02',titulo:BLABS.LAB02,estado:done?'concluido':(l.vms.length||ap.any)?'em_curso':'por_iniciar',
     componentes:[{nome:'VM criada e arrancada',valor:run?1:0,detalhe:run?'sim':'não'},{nome:'VM sem erros de configuração',valor:l.vms.length?(l.vms.length-bad)/l.vms.length:0,detalhe:`${l.vms.length-bad}/${l.vms.length} VM`},ap.comp],
     missoes:[{t:'Criar a VM com as definições do cenário',ok:l.vms.length>0},{t:'Arrancar a VM a partir da ISO',ok:run}],respostas:ap.respostas,acoes:l.log.slice(),tentativas:l.vms.length,errosComando:0,comandos:[]})}
+  L.push(vmPlLab());
   {const l=S.l3,ap=ansPart(L3Q(),l.ans),rq=l3Reqs(),ok=rq.filter(x=>x[1]).length;const done=rq.every(x=>x[1])&&L3Q().every(([k])=>(l.ans[k]||'').trim().length>20);
    L.push({id:'LAB03',titulo:BLABS.LAB03,estado:done?'concluido':(l.step!=='off'||ap.any)?'em_curso':'por_iniciar',
     componentes:[{nome:'Requisitos do cliente cumpridos',valor:rq.length?ok/rq.length:0,detalhe:`${ok}/${rq.length}`},ap.comp],
@@ -996,7 +1386,7 @@ function plMount(){PLP=PL.panel($('#plbox'),{disciplina:'SO',plataforma:'SO Lab 
   check:()=>(!String(S.nums.a).trim()||!String(S.nums.b).trim())?'Preencham o nome e o número dos dois alunos na página Início.':null,
   build:()=>({equipa:nn(),alunos:[{num:String(S.nums.a).trim(),nome:S.names.a.trim()},{num:String(S.nums.b).trim(),nome:S.names.b.trim()}],labs:plLabs(),relatorio:report()})})}
 $('#rcopy').onclick=async()=>{const txt=report();try{await navigator.clipboard.writeText(txt);$('#rmsg').textContent='Copiado. Colem no documento de entrega.'}catch(e){const r=document.createRange();r.selectNodeContents($('#rep'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('#rmsg').textContent='Texto selecionado: usem Ctrl+C.'}};
-$('#rreset').onclick=()=>{const b=$('#rreset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar: apagar tudo desta equipa';setTimeout(()=>{b.dataset.c='';b.textContent='Apagar todo o progresso da equipa'},4000);return}ALL.teams[ALL.cur]=blank();useTeam(ALL.cur);b.dataset.c='';b.textContent='Apagar todo o progresso da equipa';form=null;renderAll();save()};
+$('#rreset').onclick=()=>{const b=$('#rreset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar: apagar tudo desta equipa';setTimeout(()=>{b.dataset.c='';b.textContent='Apagar todo o progresso da equipa'},4000);return}vmStopAll();ALL.teams[ALL.cur]=blank();useTeam(ALL.cur);b.dataset.c='';b.textContent='Apagar todo o progresso da equipa';form=null;renderAll();save()};
 
 /* ---------- navegação ---------- */
 function dots(){
@@ -1004,12 +1394,12 @@ function dots(){
   const l2=S.l2.vms.some(v=>v.run)&&L2Q().every(([k])=>(S.l2.ans[k]||'').trim().length>20);
   const lx=misDone(LXM()).every(Boolean),wx=misDone(WXM()).every(Boolean);
   const l3=l3Reqs().every(x=>x[1])&&L3Q().every(([k])=>(S.l3.ans[k]||'').trim().length>20);
-  [['lab01',l1],['lab02',l2],['lab03',l3],['linux',lx],['windows',wx]].forEach(([k,v])=>$('#d-'+k).classList.toggle('done',v));
+  [['lab01',l1],['lab02',l2],['vm',vmDone()],['lab03',l3],['linux',lx],['windows',wx]].forEach(([k,v])=>$('#d-'+k).classList.toggle('done',v));
 }
-const VIEWS=['inicio','lab01','lab02','lab03','linux','windows','relatorio'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';$('main').classList.toggle('wide',v==='linux'||v==='windows');document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));if(v==='relatorio')renderReport();if(v==='linux')setTimeout(()=>LT.focus(),0);if(v==='windows')setTimeout(()=>WT.focus(),0)}
-function renderAll(){clearInterval(instTimer);instTimer=null;if(S.l3.step==='installing')S.l3.step='review';renderStart();renderLab1();renderLab2();renderLab3();LT.reset();WT.reset();renderMis('#lxm','#lxp',LXM());renderMis('#wxm','#wxp',WXM());dots();route()}
-function switchTeam(i){useTeam(+i);form=null;renderAll();save()}
+const VIEWS=['inicio','lab01','lab02','vm','lab03','linux','windows','relatorio'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';$('main').classList.toggle('wide',v==='linux'||v==='windows'||v==='vm');if(v==='vm'){vmLoadAssets().catch(()=>{});renderVMPanel();vmShowCons()}document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));if(v==='relatorio')renderReport();if(v==='linux')setTimeout(()=>LT.focus(),0);if(v==='windows')setTimeout(()=>WT.focus(),0)}
+function renderAll(){clearInterval(instTimer);instTimer=null;if(S.l3.step==='installing')S.l3.step='review';renderStart();renderLab1();renderLab2();renderVM();renderLab3();LT.reset();WT.reset();renderMis('#lxm','#lxp',LXM());renderMis('#wxm','#wxp',WXM());dots();route()}
+function switchTeam(i){vmStopAll();useTeam(+i);form=null;renderAll();save()}
 $('#team').onchange=e=>switchTeam(e.target.value);$('#tsel').onchange=e=>switchTeam(e.target.value);
 $('#nA').oninput=e=>{S.names.a=e.target.value;later()};$('#nB').oninput=e=>{S.names.b=e.target.value;later()};$('#uA').oninput=e=>{S.nums.a=e.target.value;later()};$('#uB').oninput=e=>{S.nums.b=e.target.value;later()};
 $('#l1auth').onchange=()=>renderFW();$('#l1check').onclick=checkTab;
@@ -1021,7 +1411,7 @@ function start(data){
   try{const raw=data&&data.teams?data:JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.teams)ALL=raw}catch(e){}
   useTeam(ALL.cur||0);
   LT=makeTerm($('#lxt'),'lx');WT=makeTerm($('#wxt'),'wx');
-  plMount();renderAll();
+  vmBind();plMount();renderAll();
   const curM=M=>{const d=misDone(M),i=d.findIndex(x=>!x);return i<0?'todas as missões concluídas':`${M[i].t}. ${M[i].d||''}`.trim()};
   TW.attach($('#lxt'),{mission:()=>curM(LXM())});TW.attach($('#wxt'),{mission:()=>curM(WXM())});
 }

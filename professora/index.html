@@ -156,7 +156,7 @@ const SITE='https://profalexandrapsilva-proglab.github.io/LAB_SO/';
 const REV=['Hardware e sistema operativo','Firmware e arranque','Instalação do sistema operativo','Discos, partições e sistemas de ficheiros','Periféricos e controladores','Processos, memória e desempenho','Utilizadores, grupos e permissões','Partilha de recursos e ficheiros','Rede e diagnóstico','Virtualização e recuperação','Software complementar: escolha e licenças','Instalação e configuração de aplicações','Atualizações e manutenção','Cópias de segurança e imagens de restauro','Segurança: antivírus e firewall','Projeto final de manutenção'];
 const CAT={
   SO:{nome:'Sistemas Operativos',curto:'SO',onde:'SO Lab',plataformas:[
-    {app:'bancada',nome:'Bancada',path:'bancada/index.html',labs:[['LAB01','Lab 01 · Interpretar o equipamento'],['LAB02','Lab 02 · Planear e criar a máquina virtual'],['LAB03','Lab 03 · Instalar o Ubuntu'],['BUBU','Bancada · Terminal Ubuntu'],['BWIN','Bancada · Terminal Windows']]},
+    {app:'bancada',nome:'Bancada',path:'bancada/index.html',labs:[['LAB01','Lab 01 · Interpretar o equipamento'],['LAB02','Lab 02 · Planear e criar a máquina virtual'],['LAB02V','Lab 02 · VM Linux'],['LAB03','Lab 03 · Instalar o Ubuntu'],['BUBU','Bancada · Terminal Ubuntu'],['BWIN','Bancada · Terminal Windows']]},
     {app:'trilhos',nome:'Trilhos',path:'index.html',labs:[['W5','W5 · Contas, UAC e permissões NTFS'],['L5','L5 · Utilizadores, grupos e permissões']]},
     {app:'revisao',nome:'Revisão',path:'revisao/index.html',labs:REV.map((t,i)=>['R'+String(i+1).padStart(2,'0'),`Revisão ${i+1} · ${t}`])}]},
   CPP:{nome:'Programação (algoritmos e C++)',curto:'Programação',onde:'Laboratório de Programação',plataformas:[
